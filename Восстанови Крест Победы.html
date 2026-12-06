@@ -1,0 +1,1598 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Восстанови Крест Победы</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --parchment-base: #efe0c1;
+      --parchment-light: #fbf3e2;
+      --ink-dark: #2a180a;
+      --ink-soft: #4e3319;
+      --gold-accent: #d69c35;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #160e08;
+      background-image:
+        radial-gradient(circle at 16% 14%, rgba(246, 206, 102, 0.14), transparent 38%),
+        radial-gradient(circle at 84% 86%, rgba(145, 28, 36, 0.16), transparent 44%),
+        linear-gradient(155deg, #21140b 0%, #130b06 54%, #1d1109 100%);
+      color: var(--ink-dark);
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    .board-item {
+      touch-action: none;
+    }
+
+    .font-medieval {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    .parchment-sheet {
+      background-color: var(--parchment-base);
+      background-image:
+        radial-gradient(circle at 18% 16%, rgba(255, 252, 242, 0.88), transparent 48%),
+        radial-gradient(circle at 82% 84%, rgba(176, 138, 82, 0.34), transparent 55%),
+        radial-gradient(ellipse at 50% 50%, rgba(251, 243, 226, 0.45), rgba(164, 125, 68, 0.32) 96%),
+        repeating-linear-gradient(
+          0deg,
+          rgba(108, 74, 34, 0.028) 0px,
+          rgba(108, 74, 34, 0.028) 2px,
+          transparent 2px,
+          transparent 7px
+        );
+      box-shadow:
+        inset 0 0 38px rgba(92, 58, 20, 0.44),
+        0 22px 54px rgba(0, 0, 0, 0.68);
+    }
+
+    .ornate-border {
+      border: 2px solid #9d6d24;
+      box-shadow:
+        inset 0 0 0 2px rgba(255, 238, 184, 0.45),
+        0 18px 42px rgba(0, 0, 0, 0.58);
+    }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #f8d474 0%, #d49830 58%, #996514 100%);
+      color: #231304;
+      border: 1px solid #ffe9a6;
+      box-shadow: 0 3px 10px rgba(56, 33, 7, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+
+    .btn-gold:hover:not(:disabled) {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    .btn-gold:active:not(:disabled) {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    .btn-parchment {
+      background: linear-gradient(180deg, #f9eed7 0%, #e1cba1 100%);
+      color: #341f0c;
+      border: 1px solid #986d2e;
+      box-shadow: 0 2px 6px rgba(56, 33, 7, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.68);
+      transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .btn-parchment:hover:not(:disabled) {
+      background: linear-gradient(180deg, #fff7e6 0%, #ebd6ae 100%);
+      border-color: #754d16;
+    }
+
+    .btn-parchment:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(112, 78, 36, 0.14);
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(145, 100, 40, 0.45);
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(145, 100, 40, 0.72);
+    }
+
+    @keyframes slotPulse {
+      0%, 100% {
+        filter: drop-shadow(0 0 5px rgba(217, 119, 6, 0.65));
+      }
+      50% {
+        filter: drop-shadow(0 0 18px rgba(245, 158, 11, 1));
+      }
+    }
+
+    .hint-pulse {
+      animation: slotPulse 1.15s ease-in-out infinite;
+    }
+
+    @keyframes victoryRadiant {
+      0%, 100% {
+        filter: drop-shadow(0 0 10px rgba(217, 155, 38, 0.7));
+      }
+      50% {
+        filter: drop-shadow(0 0 28px rgba(255, 224, 115, 1));
+      }
+    }
+
+    .victory-glow {
+      animation: victoryRadiant 1.6s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="min-h-dvh flex items-center justify-center p-2.5 sm:p-4 lg:p-6">
+  <!-- Основной лист пергамента -->
+  <main class="parchment-sheet ornate-border rounded-3xl w-full max-w-[1360px] p-3.5 sm:p-5 lg:p-6 flex flex-col lg:flex-row gap-3.5 lg:gap-4 relative overflow-hidden">
+    <!-- Резные бронзовые уголки -->
+    <div class="pointer-events-none absolute top-2 left-2 w-7 h-7 border-t-2 border-l-2 border-[#8c5e1a]/60 rounded-tl-lg"></div>
+    <div class="pointer-events-none absolute top-2 right-2 w-7 h-7 border-t-2 border-r-2 border-[#8c5e1a]/60 rounded-tr-lg"></div>
+    <div class="pointer-events-none absolute bottom-2 left-2 w-7 h-7 border-b-2 border-l-2 border-[#8c5e1a]/60 rounded-bl-lg"></div>
+    <div class="pointer-events-none absolute bottom-2 right-2 w-7 h-7 border-b-2 border-r-2 border-[#8c5e1a]/60 rounded-br-lg"></div>
+
+    <!-- ЛЕВАЯ / ВЕРХНЯЯ КОЛОНКА: Только заголовок и два абзаца задания -->
+    <section class="w-full lg:w-[270px] xl:w-[295px] flex flex-col justify-between gap-3 shrink-0 z-10">
+      <div>
+        <div class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-[#7c4f16] mb-1">
+          <span>✦</span>
+          <span>Древняя реликвия</span>
+        </div>
+
+        <h1 class="font-medieval text-3xl sm:text-4xl font-bold text-[#2b180a] leading-[1.03] tracking-tight">
+          Восстанови<br />Крест Победы
+        </h1>
+
+        <div class="my-2.5 flex items-center gap-2 text-[#8c5e1a]" aria-hidden="true">
+          <span class="h-[1px] flex-1 bg-[#8c5e1a]/45"></span>
+          <span class="text-xs">❖</span>
+          <span class="h-[1px] flex-1 bg-[#8c5e1a]/45"></span>
+        </div>
+
+        <p class="text-[13px] sm:text-sm leading-relaxed text-[#3a2412]">
+          В мастерской старого ювелира перепутались детали знаменитого Креста Победы. Тебе предстоит восстановить его первоначальный вид.
+        </p>
+        <p class="text-[13px] sm:text-sm font-semibold leading-relaxed text-[#2c190a] mt-1.5">
+          Перетащи подходящие фрагменты на силуэт креста. Лишние детали оставь в стороне.
+        </p>
+      </div>
+
+      <!-- Декоративная гравюра собора на десктопе -->
+      <div class="hidden lg:flex items-center gap-2.5 pt-1 opacity-75 text-[#664622]">
+        <svg viewBox="0 0 64 40" class="w-14 h-9 shrink-0" aria-hidden="true">
+          <path d="M6 36V22l8-6 8 6v14M22 36V12l10-9 10 9v24M42 36V20l8-5 8 5v16M2 36h60" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M32 3v-2M29 18h6v8h-6z" fill="none" stroke="currentColor" stroke-width="1.3" />
+        </svg>
+        <span class="text-[11px] italic leading-tight font-medieval">
+          Святая палата собора · X век
+        </span>
+      </div>
+    </section>
+
+    <!-- ЦЕНТРАЛЬНАЯ КОЛОНКА: Экран сборки (силуэт Креста Победы) -->
+    <section
+      aria-label="Силуэт Креста Победы"
+      class="flex-1 flex flex-col items-center justify-center relative min-h-[360px] sm:min-h-[450px] lg:min-h-[540px] rounded-2xl bg-[#e7d4ae]/55 border border-[#9b7031]/35 p-2 sm:p-3.5"
+    >
+      <div class="relative w-full max-w-[495px] aspect-square flex items-center justify-center my-auto">
+        <svg
+          id="puzzleSvg"
+          viewBox="0 0 500 500"
+          class="w-full h-full overflow-visible select-none touch-none"
+          role="img"
+          aria-label="Силуэт Креста Победы"
+        >
+          <defs>
+            <filter id="pieceShadow" x="-18%" y="-18%" width="136%" height="136%">
+              <feDropShadow dx="0" dy="2.5" stdDeviation="2.5" flood-color="#2b1706" flood-opacity="0.34" />
+            </filter>
+            <filter id="glowOk" x="-25%" y="-25%" width="150%" height="150%">
+              <feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#16a34a" flood-opacity="0.95" />
+            </filter>
+            <filter id="glowWrong" x="-25%" y="-25%" width="150%" height="150%">
+              <feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#dc2626" flood-opacity="0.95" />
+            </filter>
+            <clipPath id="clip-0"><path id="path-0" /></clipPath>
+            <clipPath id="clip-1"><path id="path-1" /></clipPath>
+            <clipPath id="clip-2"><path id="path-2" /></clipPath>
+            <clipPath id="clip-3"><path id="path-3" /></clipPath>
+            <clipPath id="clip-4"><path id="path-4" /></clipPath>
+            <clipPath id="clip-5"><path id="path-5" /></clipPath>
+            <clipPath id="clip-6"><path id="path-6" /></clipPath>
+            <clipPath id="clip-7"><path id="path-7" /></clipPath>
+            <clipPath id="clip-8"><path id="path-8" /></clipPath>
+            <clipPath id="clip-9"><path id="path-9" /></clipPath>
+            <clipPath id="clip-10"><path id="path-10" /></clipPath>
+            <clipPath id="clip-11"><path id="path-11" /></clipPath>
+          </defs>
+
+          <!-- Декоративная окружность мастерской -->
+          <circle cx="250" cy="250" r="234" fill="none" stroke="#8f6324" stroke-width="1" stroke-dasharray="4 6" opacity="0.32" />
+
+          <!-- Слой 1: Полупрозрачный силуэт с уникальными стыками -->
+          <g id="slotsGroup"></g>
+
+          <!-- Слой 2: Размещённые игроком фрагменты -->
+          <g id="placedGroup"></g>
+
+          <!-- Слой 3: Подсветка подсказок и проверок -->
+          <g id="highlightsGroup" class="pointer-events-none"></g>
+        </svg>
+      </div>
+    </section>
+
+    <!-- ЕДИНАЯ ПАНЕЛЬ ВСЕХ РАБОЧИХ КНОПОК: строго между экраном сборки и лотком деталей -->
+    <div
+      aria-label="Управление деталями и сборкой"
+      class="flex flex-col items-stretch justify-center gap-2 py-2.5 px-3 lg:py-4 lg:px-2.5 rounded-2xl bg-[#e5d0a6]/85 border border-[#9b7031]/50 shrink-0 z-10 shadow-inner lg:w-[175px]"
+    >
+      <div class="flex flex-wrap lg:flex-col items-center justify-center gap-2">
+        <button
+          id="rotateBtn"
+          type="button"
+          title="Повернуть выбранную деталь на 90°"
+          class="btn-parchment flex-1 sm:flex-none lg:w-full py-2.5 px-3.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap"
+        >
+          <span class="text-base leading-none">↻</span>
+          <span>Повернуть</span>
+        </button>
+
+        <button
+          id="checkBtn"
+          type="button"
+          title="Проверить сборку креста"
+          class="btn-gold flex-1 sm:flex-none lg:w-full py-2.5 px-3.5 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+        >
+          <span>✦</span>
+          <span>Проверить</span>
+        </button>
+
+        <div class="hidden lg:block w-8 h-[1px] bg-[#9b7031]/35 my-1"></div>
+
+        <button
+          id="hintBtn"
+          type="button"
+          title="Поставить или повернуть одну деталь"
+          class="btn-parchment flex-1 sm:flex-none lg:w-full py-2.5 px-3.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+        >
+          <span>💡</span>
+          <span>Подсказка</span>
+        </button>
+
+        <button
+          id="resetBtn"
+          type="button"
+          title="Перемешать все детали заново"
+          class="btn-parchment flex-1 sm:flex-none lg:w-full py-2.5 px-3.5 rounded-xl text-xs sm:text-sm font-medium flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+        >
+          <span>↺</span>
+          <span>Заново</span>
+        </button>
+      </div>
+
+      <!-- Компактный статус проверки и подсказок (появляется при нажатии «Проверить» или «Подсказка») -->
+      <div
+        id="toastBox"
+        role="status"
+        aria-live="polite"
+        class="hidden rounded-xl bg-[#f7ebd2]/95 border border-[#9f7026]/55 p-2.5 text-[11px] leading-snug text-[#2f1c0c] items-start gap-1.5 shadow-xs"
+      >
+        <span id="toastIcon" class="text-sm shrink-0">🕯️</span>
+        <span id="toastMessage"></span>
+      </div>
+    </div>
+
+    <!-- ПРАВАЯ / НИЖНЯЯ КОЛОНКА: Лоток с деталями -->
+    <aside
+      aria-label="Детали в мастерской"
+      class="w-full lg:w-[315px] xl:w-[340px] rounded-2xl bg-[#e5d0a6]/75 border border-[#9b7031]/45 p-3 sm:p-3.5 flex flex-col shrink-0 z-10"
+    >
+      <div class="mb-2.5">
+        <h2 class="font-medieval text-xl font-bold text-[#2b180a] leading-none">
+          Детали ювелира
+        </h2>
+        <p class="text-[11px] text-[#5e4021] mt-1">
+          Нажми на фрагмент, чтобы выбрать его, перетащи на силуэт и поворачивай кнопкой «Повернуть»
+        </p>
+      </div>
+
+      <div
+        id="trayGrid"
+        class="custom-scroll grid grid-cols-4 sm:grid-cols-5 lg:grid-cols-3 gap-2 overflow-y-auto max-h-[260px] sm:max-h-[280px] lg:max-h-[540px] pr-1 pb-1 touch-pan-y"
+      ></div>
+    </aside>
+  </main>
+
+  <!-- Плавающий элемент перетаскивания -->
+  <div
+    id="dragPreview"
+    class="fixed pointer-events-none z-50 hidden -translate-x-1/2 -translate-y-1/2 will-change-transform"
+    style="width: 112px; height: 112px;"
+  ></div>
+
+  <!-- Модальное окно исторической справки (открывается ТОЛЬКО после нажатия кнопки «Проверить» при верной сборке) -->
+  <div
+    id="historyModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-black/75 backdrop-blur-xs"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="historyModalTitle"
+  >
+    <div class="parchment-sheet ornate-border relative w-full max-w-3xl max-h-[92dvh] overflow-y-auto custom-scroll rounded-3xl p-5 sm:p-7 text-[#2b180a]">
+      <!-- Победный баннер -->
+      <div
+        class="mb-4 p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-[#2e6f40]/20 via-[#d49b35]/30 to-[#9e1b24]/20 border-2 border-[#9b6715]"
+      >
+        <div class="flex items-center gap-3">
+          <span class="text-3xl shrink-0">👑</span>
+          <div>
+            <h3 class="font-medieval text-2xl font-bold text-[#261406] leading-tight">
+              Крест Победы восстановлен!
+            </h3>
+            <p class="text-xs sm:text-sm text-[#492e14] mt-0.5">
+              Все 12 фрагментов реликвии заняли свои точные места, а посторонние детали остались в стороне.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Двухколоночный блок: крупное музейное фото настоящего Креста Победы + исторический текст -->
+      <div class="flex flex-col md:flex-row gap-5 items-center md:items-start">
+        <!-- Изображение реальной реликвии (файл cross.jpg рядом с HTML с резервным окладом) -->
+        <figure class="w-full max-w-[270px] md:w-[255px] shrink-0 rounded-2xl bg-white border-2 border-[#9f7026] p-3 shadow-md flex flex-col items-center">
+          <div class="w-full aspect-[3/4] flex items-center justify-center bg-white rounded-xl overflow-hidden">
+            <img
+              id="modalCrossImage"
+              src="cross.jpg"
+              alt="Крест Победы (Cruz de la Victoria), Кафедральный собор Овьедо"
+              loading="eager"
+              class="w-full h-full object-contain drop-shadow-[0_6px_14px_rgba(45,25,6,0.22)]"
+            />
+          </div>
+          <figcaption class="mt-2.5 text-[11px] text-center font-medium text-[#5a3b1b] leading-snug">
+            Крест Победы · Оригинал X века (Камара Санта, Овьедо)
+          </figcaption>
+        </figure>
+
+        <!-- Фактологическая историческая справка -->
+        <div class="flex-1 space-y-3 text-sm leading-relaxed text-[#382210]">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-widest text-[#885817] mb-1">
+              Историческая справка
+            </div>
+            <h2 id="historyModalTitle" class="font-medieval text-2xl sm:text-3xl font-bold text-[#251306] leading-tight">
+              Крест Победы (Cruz de la Victoria)
+            </h2>
+          </div>
+
+          <p>
+            Крест Победы — выдающийся памятник дороманского ювелирного искусства и главный исторический символ Астурии. Реликвия хранится в Святой палате (<em>Камара Санта</em>) кафедрального собора Сан-Сальвадор в Овьедо.
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="p-2.5 rounded-xl bg-[#e4cfa7]/80 border border-[#9b7031]/50">
+              <div class="text-[11px] font-semibold text-[#6b471e]">Год и место создания</div>
+              <div class="font-medieval text-base font-bold text-[#251306]">908 год · Замок Гаусон</div>
+              <div class="text-xs text-[#4b3015]">Заказ короля Астурии Альфонсо III Великого и королевы Химены</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-[#e4cfa7]/80 border border-[#9b7031]/50">
+              <div class="text-[11px] font-semibold text-[#6b471e]">Конструкция и техника</div>
+              <div class="font-medieval text-base font-bold text-[#251306]">Дуб, золото и эмали</div>
+              <div class="text-xs text-[#4b3015]">Дубовая основа, золотые пластины, тонкая филигрань и перегородчатая эмаль</div>
+            </div>
+          </div>
+
+          <div class="p-2.5 rounded-xl bg-[#e4cfa7]/80 border border-[#9b7031]/50">
+            <div class="text-[11px] font-semibold text-[#6b471e]">Подлинные камни первоначального убранства X века</div>
+            <p class="text-xs text-[#382210] mt-0.5 leading-snug">
+              Из сохранившихся вставок, которые уверенно относятся к оригинальному убору 908 года, геммологами идентифицированы 19 камней: 12 бесцветных кварцев (горный хрусталь), 5 зелёных бериллов, 1 аметист и 1 дымчатый кварц.
+            </p>
+          </div>
+
+          <p>
+            Согласно астурийскому преданию, внутри золотого оклада заключён древний дубовый крест, с которым король Пелайо одержал решающую победу при Ковадонге.
+          </p>
+
+          <p>
+            Сегодня изображение Креста Победы украшает официальный герб и флаг Княжества Астурия как символ мужества, веры и исторического наследия.
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-5 pt-4 border-t border-[#9b7031]/40 flex flex-wrap items-center justify-end gap-2.5">
+        <button
+          id="playAgainModalBtn"
+          type="button"
+          class="btn-gold px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold cursor-pointer flex items-center gap-1.5"
+        >
+          <span>↺</span>
+          <span>Сыграть ещё раз</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * 12 анатомических фрагментов Креста Победы с уникальными фигурными стыками.
+     * Центральный медальон (p5) имеет выраженный верхний замок-гребень на 12 часов
+     * и асимметричные ориентиры, что исключает неоднозначность ориентации.
+     */
+    const PIECE_DEFS = [
+      // 0: Верхний трилистник
+      {
+        id: 'p0',
+        name: 'Верхний венец',
+        cx: 250,
+        cy: 56,
+        path: 'M 234 94 L 241 94 L 246 105 L 253 94 L 266 94 L 266 72 C 277 75 291 68 291 55 C 291 43 279 37 269 43 C 272 29 261 20 250 20 C 239 20 228 29 231 43 C 221 37 209 43 209 55 C 209 68 223 75 234 72 Z'
+      },
+      // 1: Верхний стержень
+      {
+        id: 'p1',
+        name: 'Верхний стержень',
+        cx: 250,
+        cy: 125,
+        path: 'M 234 94 L 241 94 L 246 105 L 253 94 L 266 94 L 268 156 L 259 156 C 259 148 250 148 250 156 L 243 162 L 232 156 Z'
+      },
+      // 2: Верхнее Х-перекрестие
+      {
+        id: 'p2',
+        name: 'Верхнее перекрестие',
+        cx: 250,
+        cy: 184,
+        path: 'M 232 156 L 243 162 L 250 156 C 250 148 259 148 259 156 L 268 156 L 270 212 C 264 209 259 208 255 207 L 255 199 L 245 199 L 245 207 C 241 208 236 209 230 212 Z'
+      },
+      // 3: Левый трилистник
+      {
+        id: 'p3',
+        name: 'Левый трилистник',
+        cx: 56,
+        cy: 250,
+        path: 'M 94 234 L 94 240 L 105 237 L 103 248 L 94 247 L 94 266 L 72 266 C 75 277 68 291 55 291 C 43 291 37 279 43 269 C 29 272 20 261 20 250 C 20 239 29 228 43 231 C 37 221 43 209 55 209 C 68 209 75 223 72 234 Z'
+      },
+      // 4: Левое горизонтальное плечо
+      {
+        id: 'p4',
+        name: 'Левое плечо',
+        cx: 152,
+        cy: 250,
+        path: 'M 94 234 L 94 240 L 105 237 L 103 248 L 94 247 L 94 266 L 212 270 C 206 257 206 243 212 230 Z'
+      },
+      // 5: Центральный круглый медальон с верхним замком-гребнем на 12 часов
+      {
+        id: 'p5',
+        name: 'Центральный медальон',
+        cx: 250,
+        cy: 250,
+        path: 'M 245 207 L 245 199 L 255 199 L 255 207 A 43 43 0 1 1 245 207 Z'
+      },
+      // 6: Правое горизонтальное плечо
+      {
+        id: 'p6',
+        name: 'Правое плечо',
+        cx: 348,
+        cy: 250,
+        path: 'M 288 230 L 406 234 L 406 252 C 397 252 397 262 406 262 L 406 266 L 288 270 C 294 257 294 243 288 230 Z'
+      },
+      // 7: Правый трилистник
+      {
+        id: 'p7',
+        name: 'Правый трилистник',
+        cx: 444,
+        cy: 250,
+        path: 'M 406 234 L 406 252 C 397 252 397 262 406 262 L 406 266 L 428 266 C 425 277 432 291 445 291 C 457 291 463 279 457 269 C 471 272 480 261 480 250 C 480 239 471 228 457 231 C 463 221 457 209 445 209 C 432 209 425 223 428 234 Z'
+      },
+      // 8: Нижнее Х-перекрестие
+      {
+        id: 'p8',
+        name: 'Нижнее перекрестие',
+        cx: 250,
+        cy: 315,
+        path: 'M 230 288 C 243 294 257 294 270 288 L 268 344 L 254 338 L 246 346 L 232 340 Z'
+      },
+      // 9: Средне-нижний стержень
+      {
+        id: 'p9',
+        name: 'Нижний стержень',
+        cx: 250,
+        cy: 374,
+        path: 'M 232 340 L 246 346 L 254 338 L 268 344 L 267 404 L 252 404 C 252 395 239 395 239 404 L 233 404 Z'
+      },
+      // 10: Нижний поясок над основанием
+      {
+        id: 'p10',
+        name: 'Нижний поясок',
+        cx: 250,
+        cy: 421,
+        path: 'M 233 404 L 239 404 C 239 395 252 395 252 404 L 267 404 L 267 436 L 259 436 L 255 445 L 249 436 L 233 436 Z'
+      },
+      // 11: Нижний трилистник
+      {
+        id: 'p11',
+        name: 'Нижнее основание',
+        cx: 250,
+        cy: 460,
+        path: 'M 233 436 L 249 436 L 255 445 L 259 436 L 267 436 L 267 440 C 278 437 291 444 291 456 C 291 468 279 474 269 468 C 272 480 261 488 250 488 C 239 488 228 480 231 468 C 221 474 209 468 209 456 C 209 444 222 437 233 440 Z'
+      }
+    ];
+
+    /**
+     * 3 отвлекающие (лишние) детали, которые не подходят к силуэту Креста Победы.
+     */
+    const DECOY_DEFS = [
+      { id: 'decoy-silver', name: 'Серебряный уголок', kind: 'silver' },
+      { id: 'decoy-emerald', name: 'Эмалевый трилистник', kind: 'emerald' },
+      { id: 'decoy-fleur', name: 'Геральдическая лилия', kind: 'fleur' }
+    ];
+
+    const state = {
+      crossImageUrl: '',
+      items: {}, // itemId -> { rotation: 0|90|180|270, slotIndex: number|null }
+      trayOrder: [],
+      selectedId: null,
+      hintSlotIndex: null,
+      checkStatusMap: {}, // slotIndex -> 'ok' | 'wrong'
+      isSolved: false,
+      drag: null,
+      lastBoardTap: { itemId: null, time: 0, x: 0, y: 0 },
+      lastReturnedAt: 0
+    };
+
+    const puzzleSvg = document.getElementById('puzzleSvg');
+    const slotsGroup = document.getElementById('slotsGroup');
+    const placedGroup = document.getElementById('placedGroup');
+    const highlightsGroup = document.getElementById('highlightsGroup');
+    const trayGrid = document.getElementById('trayGrid');
+    const dragPreview = document.getElementById('dragPreview');
+
+    const rotateBtn = document.getElementById('rotateBtn');
+    const checkBtn = document.getElementById('checkBtn');
+    const hintBtn = document.getElementById('hintBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    const toastBox = document.getElementById('toastBox');
+    const toastIcon = document.getElementById('toastIcon');
+    const toastMessage = document.getElementById('toastMessage');
+
+    const historyModal = document.getElementById('historyModal');
+    const modalCrossImage = document.getElementById('modalCrossImage');
+    const playAgainModalBtn = document.getElementById('playAgainModalBtn');
+
+    // Если локальный файл cross.jpg отсутствует рядом с HTML, подставляем высокодетализированный резервный оклад
+    modalCrossImage.addEventListener('error', () => {
+      if (modalCrossImage.src.startsWith('data:image/')) return;
+      if (state.crossImageUrl) {
+        modalCrossImage.src = state.crossImageUrl;
+      }
+    });
+
+    /**
+     * Звуковой отклик через Web Audio API.
+     */
+    let audioCtx = null;
+    function playTone(type) {
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+
+        if (type === 'snap') {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(760, now + 0.08);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.09);
+        } else if (type === 'rotate') {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(360, now);
+          osc.frequency.exponentialRampToValueAtTime(480, now + 0.06);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.07);
+        } else if (type === 'error') {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(195, now);
+          osc.frequency.linearRampToValueAtTime(145, now + 0.18);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.2);
+        } else if (type === 'victory') {
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            const start = now + idx * 0.11;
+            osc.frequency.setValueAtTime(freq, start);
+            gain.gain.setValueAtTime(0.001, start);
+            gain.gain.linearRampToValueAtTime(0.16, start + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + 0.55);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(start);
+            osc.stop(start + 0.58);
+          });
+        }
+      } catch (e) {}
+    }
+
+    /**
+     * Генерирует высокодетализированное изображение настоящего Креста Победы (Cruz de la Victoria)
+     * в разрешении 1200x1200 для нарезки фрагментов и резервного отображения в справке.
+     */
+    function buildAuthenticVictoryCrossImage() {
+      const size = 1200;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(2.4, 2.4);
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(42, 22, 4, 0.35)';
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetY = 4;
+      const goldGrad = ctx.createLinearGradient(50, 30, 450, 470);
+      goldGrad.addColorStop(0, '#fae39c');
+      goldGrad.addColorStop(0.28, '#dda438');
+      goldGrad.addColorStop(0.55, '#f5cf6e');
+      goldGrad.addColorStop(0.82, '#b07619');
+      goldGrad.addColorStop(1, '#ecc05a');
+
+      ctx.fillStyle = goldGrad;
+      PIECE_DEFS.forEach((def) => {
+        ctx.fill(new Path2D(def.path));
+      });
+      ctx.restore();
+
+      ctx.save();
+      ctx.strokeStyle = '#533208';
+      ctx.lineWidth = 1.6;
+      ctx.strokeRect(236, 86, 28, 360);
+      ctx.strokeRect(86, 236, 328, 28);
+      ctx.restore();
+
+      ctx.save();
+      ctx.strokeStyle = 'rgba(92, 54, 8, 0.45)';
+      ctx.lineWidth = 0.85;
+      for (let y = 92; y <= 430; y += 9) {
+        if (y > 202 && y < 298) continue;
+        ctx.beginPath();
+        ctx.arc(242, y, 3.2, 0, Math.PI * 2);
+        ctx.arc(258, y, 3.2, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      for (let x = 92; x <= 408; x += 9) {
+        if (x > 202 && x < 298) continue;
+        ctx.beginPath();
+        ctx.arc(x, 242, 3.2, 0, Math.PI * 2);
+        ctx.arc(x, 258, 3.2, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      function drawGem(x, y, rx, ry, colors, isRect = false) {
+        ctx.save();
+        ctx.translate(x, y);
+
+        ctx.fillStyle = '#3b2105';
+        if (isRect) {
+          ctx.fillRect(-rx - 2.2, -ry - 2.2, (rx + 2.2) * 2, (ry + 2.2) * 2);
+        } else {
+          ctx.beginPath();
+          ctx.ellipse(0, 0, rx + 2.2, ry + 2.2, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.strokeStyle = '#ffe599';
+        ctx.lineWidth = 1.15;
+        ctx.setLineDash([2, 1.8]);
+        if (isRect) {
+          ctx.strokeRect(-rx - 1.4, -ry - 1.4, (rx + 1.4) * 2, (ry + 1.4) * 2);
+        } else {
+          ctx.beginPath();
+          ctx.ellipse(0, 0, rx + 1.4, ry + 1.4, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.setLineDash([]);
+
+        const g = ctx.createRadialGradient(-rx * 0.3, -ry * 0.3, 1, 0, 0, Math.max(rx, ry) * 1.15);
+        g.addColorStop(0, colors[0]);
+        g.addColorStop(0.5, colors[1]);
+        g.addColorStop(1, colors[2]);
+        ctx.fillStyle = g;
+
+        if (isRect) {
+          ctx.beginPath();
+          ctx.roundRect(-rx, -ry, rx * 2, ry * 2, 2.5);
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.74)';
+        ctx.beginPath();
+        ctx.ellipse(-rx * 0.3, -ry * 0.3, rx * 0.28, ry * 0.22, -0.35, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      const PAL = {
+        turquoise: ['#c7fff7', '#36b5a6', '#0e5952'],
+        roseQuartz: ['#ffe0ee', '#e38eb2', '#8a3c5d'],
+        emerald: ['#9ff7d0', '#18865c', '#073624'],
+        garnet: ['#ff8a93', '#7a121b', '#2b0408'],
+        carnelian: ['#ffc48c', '#d95b16', '#692304'],
+        amber: ['#fff0b3', '#d99826', '#6b4206'],
+        smoky: ['#e8d4b5', '#8c6b45', '#3d2b16']
+      };
+
+      for (let y = 84; y <= 432; y += 13) {
+        if (y > 202 && y < 298) continue;
+        drawGem(238, y, 2.2, 2.2, y % 26 === 0 ? PAL.carnelian : PAL.amber);
+        drawGem(262, y, 2.2, 2.2, y % 26 === 0 ? PAL.garnet : PAL.smoky);
+      }
+
+      for (let x = 84; x <= 416; x += 13) {
+        if (x > 202 && x < 298) continue;
+        drawGem(x, 238, 2.2, 2.2, x % 26 === 0 ? PAL.garnet : PAL.amber);
+        drawGem(x, 262, 2.2, 2.2, x % 26 === 0 ? PAL.carnelian : PAL.smoky);
+      }
+
+      function drawXBrace(cx, cy) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.strokeStyle = '#472806';
+        ctx.lineWidth = 4.2;
+        ctx.beginPath();
+        ctx.moveTo(-11, -11);
+        ctx.lineTo(11, 11);
+        ctx.moveTo(11, -11);
+        ctx.lineTo(-11, 11);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#f8d778';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(-11, -11);
+        ctx.lineTo(11, 11);
+        ctx.moveTo(11, -11);
+        ctx.lineTo(-11, 11);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      drawXBrace(250, 193);
+      drawXBrace(250, 307);
+      drawXBrace(193, 250);
+      drawXBrace(307, 250);
+
+      // Верхний луч и трилистник
+      drawGem(250, 33, 6.2, 6.2, PAL.garnet);
+      drawGem(223, 55, 5.8, 5.8, PAL.turquoise);
+      drawGem(277, 55, 5.5, 5.5, PAL.carnelian);
+      drawGem(250, 62, 5.0, 6.8, PAL.garnet, true);
+      drawGem(250, 108, 5.4, 7.2, PAL.amber);
+      drawGem(250, 127, 5.5, 6.2, PAL.turquoise);
+      drawGem(250, 148, 5.2, 6.8, PAL.smoky);
+      drawGem(250, 170, 5.2, 6.5, PAL.amber);
+      drawGem(250, 193, 4.4, 4.4, PAL.turquoise);
+
+      // Левый луч и трилистник
+      drawGem(33, 250, 6.2, 6.2, PAL.garnet);
+      drawGem(55, 223, 5.8, 5.8, PAL.turquoise);
+      drawGem(55, 277, 5.5, 5.5, PAL.amber);
+      drawGem(72, 250, 7.2, 5.6, PAL.roseQuartz, true);
+      drawGem(108, 250, 6.8, 5.4, PAL.amber);
+      drawGem(132, 250, 7.4, 5.6, PAL.roseQuartz, true);
+      drawGem(156, 250, 7.2, 5.6, PAL.emerald, true);
+      drawGem(176, 250, 5.4, 5.4, PAL.garnet);
+      drawGem(193, 250, 4.4, 4.4, PAL.turquoise);
+
+      // Правый луч и трилистник
+      drawGem(467, 250, 6.2, 6.2, PAL.garnet);
+      drawGem(445, 223, 5.6, 5.6, PAL.garnet);
+      drawGem(445, 277, 5.6, 5.6, PAL.garnet);
+      drawGem(426, 250, 6.8, 5.4, PAL.amber);
+      drawGem(392, 250, 7.4, 5.6, PAL.amber);
+      drawGem(366, 250, 6.8, 5.4, PAL.garnet);
+      drawGem(342, 250, 7.4, 5.6, PAL.smoky);
+      drawGem(322, 250, 6.4, 5.2, PAL.amber);
+      drawGem(307, 250, 4.4, 4.4, PAL.turquoise);
+
+      // Нижний длинный стержень и основание
+      drawGem(250, 307, 4.4, 4.4, PAL.turquoise);
+      drawGem(250, 328, 5.2, 6.6, PAL.carnelian);
+      drawGem(250, 355, 6.4, 8.2, PAL.roseQuartz);
+      drawGem(250, 381, 6.0, 7.6, PAL.garnet, true);
+      drawGem(250, 408, 5.6, 7.4, PAL.amber);
+      drawGem(250, 432, 5.4, 6.8, PAL.smoky);
+      drawGem(223, 456, 6.2, 6.2, PAL.turquoise);
+      drawGem(277, 456, 5.6, 5.6, PAL.garnet);
+      drawGem(250, 474, 6.0, 6.0, PAL.garnet);
+
+      // Центральный медальон средокрестия с верхним замком-гребнем на 12 часов
+      ctx.save();
+      ctx.translate(250, 250);
+
+      ctx.fillStyle = '#e5b042';
+      ctx.fillRect(-5, -51, 10, 12);
+      ctx.strokeStyle = '#472905';
+      ctx.lineWidth = 1.6;
+      ctx.strokeRect(-5, -51, 10, 12);
+      drawGem(0, -45, 2.7, 2.7, PAL.turquoise);
+
+      const medGrad = ctx.createRadialGradient(-8, -8, 4, 0, 0, 43);
+      medGrad.addColorStop(0, '#fff2bc');
+      medGrad.addColorStop(0.55, '#dfa435');
+      medGrad.addColorStop(1, '#7a4b0c');
+      ctx.fillStyle = medGrad;
+      ctx.beginPath();
+      ctx.arc(0, 0, 42, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#472905';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      for (let i = 0; i < 8; i++) {
+        ctx.save();
+        ctx.rotate((i * Math.PI) / 4);
+        ctx.fillStyle = '#4e2e07';
+        ctx.beginPath();
+        ctx.ellipse(0, -21, 6.8, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#f4ebd4';
+        ctx.lineWidth = 1.25;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      drawGem(0, -33, 4.8, 4.8, PAL.turquoise);
+      drawGem(0, 33, 4.4, 4.4, PAL.garnet);
+      drawGem(-33, 0, 4.4, 4.4, PAL.carnelian);
+      drawGem(33, 0, 4.4, 4.4, PAL.carnelian);
+
+      ctx.fillStyle = '#381f05';
+      ctx.fillRect(-11.5, -11.5, 23, 23);
+      ctx.strokeStyle = '#fff0b8';
+      ctx.lineWidth = 1.4;
+      ctx.strokeRect(-11.5, -11.5, 23, 23);
+      drawGem(0, 0, 7.6, 7.6, PAL.smoky, true);
+
+      ctx.restore();
+
+      return canvas.toDataURL('image/png');
+    }
+
+    function initClipPaths() {
+      PIECE_DEFS.forEach((def, idx) => {
+        const pathEl = document.getElementById(`path-${idx}`);
+        if (pathEl) pathEl.setAttribute('d', def.path);
+      });
+    }
+
+    function renderDecoyArtwork(kind) {
+      if (kind === 'silver') {
+        return `
+          <g filter="url(#pieceShadow)">
+            <path d="M -28 -26 L 26 -26 L 26 -8 L -8 -8 L -8 26 L -28 26 Z" fill="#d9dee5" stroke="#475569" stroke-width="2.2" stroke-linejoin="round" />
+            <path d="M -20 -18 L 18 -18 L 18 -14 L -14 -14 L -14 18 L -18 18 Z" fill="none" stroke="#64748b" stroke-width="1.3" stroke-dasharray="3 2" />
+            <circle cx="-16" cy="-16" r="5" fill="#94a3b8" stroke="#f8fafc" stroke-width="1.2" />
+            <circle cx="10" cy="-17" r="3.5" fill="#3b82f6" stroke="#e2e8f0" stroke-width="1" />
+            <circle cx="-17" cy="10" r="3.5" fill="#3b82f6" stroke="#e2e8f0" stroke-width="1" />
+          </g>
+        `;
+      }
+      if (kind === 'emerald') {
+        return `
+          <g filter="url(#pieceShadow)">
+            <path d="M -24 -28 C -2 -34 14 -16 6 -4 C 24 -8 34 8 22 22 C 10 34 -6 24 -4 8 C -16 14 -32 -2 -24 -28 Z" fill="#177a52" stroke="#d49b35" stroke-width="2.6" stroke-linejoin="round" />
+            <circle cx="2" cy="2" r="6" fill="#a7f3d0" stroke="#784b10" stroke-width="1.4" />
+          </g>
+        `;
+      }
+      return `
+        <g filter="url(#pieceShadow)">
+          <path d="M 0 -34 C 11 -16 14 -2 0 12 C -14 -2 -11 -16 0 -34 Z M -27 -4 C -11 -8 -4 3 -8 18 C -21 18 -31 8 -27 -4 Z M 27 -4 C 11 -8 4 3 8 18 C 21 18 31 8 27 -4 Z M -14 16 L 14 16 L 11 25 L -11 25 Z" fill="#e6b042" stroke="#5c3908" stroke-width="2.2" stroke-linejoin="round" />
+          <circle cx="0" cy="4" r="5" fill="#b91c1c" stroke="#fef08a" stroke-width="1.3" />
+        </g>
+      `;
+    }
+
+    function renderSlots() {
+      slotsGroup.innerHTML = PIECE_DEFS.map((def, idx) => {
+        return `
+          <g class="puzzle-slot cursor-pointer" data-slot-index="${idx}">
+            <path
+              d="${def.path}"
+              fill="rgba(128, 92, 46, 0.22)"
+              stroke="#633f14"
+              stroke-width="1.8"
+              stroke-linejoin="round"
+            />
+          </g>
+        `;
+      }).join('');
+    }
+
+    function renderPlacedItems() {
+      let html = '';
+
+      for (let slotIndex = 0; slotIndex < PIECE_DEFS.length; slotIndex++) {
+        const entry = Object.entries(state.items).find(([, val]) => val.slotIndex === slotIndex);
+        if (!entry) continue;
+
+        const [itemId, itemState] = entry;
+        const slotDef = PIECE_DEFS[slotIndex];
+        const rot = itemState.rotation || 0;
+        const isSelected = state.selectedId === itemId;
+        const checkStatus = state.checkStatusMap[slotIndex];
+
+        let filterAttr = 'url(#pieceShadow)';
+        if (checkStatus === 'ok') filterAttr = 'url(#glowOk)';
+        if (checkStatus === 'wrong') filterAttr = 'url(#glowWrong)';
+
+        if (itemId.startsWith('decoy-')) {
+          const decoy = DECOY_DEFS.find((d) => d.id === itemId);
+          html += `
+            <g
+              class="board-item cursor-grab active:cursor-grabbing"
+              data-item-id="${itemId}"
+              transform="translate(${slotDef.cx}, ${slotDef.cy}) rotate(${rot})"
+              filter="${filterAttr}"
+              style="touch-action: none;"
+            >
+              ${renderDecoyArtwork(decoy.kind)}
+              ${
+                isSelected
+                  ? `<circle cx="0" cy="0" r="34" fill="none" stroke="#fff3b0" stroke-width="2.4" stroke-dasharray="4 3" />`
+                  : ''
+              }
+            </g>
+          `;
+        } else {
+          const pieceIdx = PIECE_DEFS.findIndex((p) => p.id === itemId);
+          const pieceDef = PIECE_DEFS[pieceIdx];
+          html += `
+            <g
+              class="board-item cursor-grab active:cursor-grabbing"
+              data-item-id="${itemId}"
+              transform="translate(${slotDef.cx}, ${slotDef.cy}) rotate(${rot}) translate(${-pieceDef.cx}, ${-pieceDef.cy})"
+              filter="${filterAttr}"
+              style="touch-action: none;"
+            >
+              <g clip-path="url(#clip-${pieceIdx})">
+                <image
+                  href="${state.crossImageUrl}"
+                  x="0"
+                  y="0"
+                  width="500"
+                  height="500"
+                  preserveAspectRatio="none"
+                />
+              </g>
+              <path
+                d="${pieceDef.path}"
+                fill="none"
+                stroke="${isSelected ? '#fff3b0' : '#4a2c07'}"
+                stroke-width="${isSelected ? '2.6' : '1.4'}"
+                stroke-linejoin="round"
+              />
+            </g>
+          `;
+        }
+      }
+
+      placedGroup.innerHTML = html;
+      placedGroup.classList.toggle('victory-glow', state.isSolved);
+    }
+
+    function renderHighlights() {
+      let html = '';
+
+      if (state.hintSlotIndex !== null) {
+        const slot = PIECE_DEFS[state.hintSlotIndex];
+        if (slot) {
+          html += `
+            <g class="hint-pulse">
+              <path
+                d="${slot.path}"
+                fill="rgba(245, 158, 11, 0.32)"
+                stroke="#f59e0b"
+                stroke-width="3.5"
+                stroke-linejoin="round"
+              />
+            </g>
+          `;
+        }
+      }
+
+      for (const [slotIdxStr, status] of Object.entries(state.checkStatusMap)) {
+        const slot = PIECE_DEFS[Number(slotIdxStr)];
+        if (!slot) continue;
+        const isOk = status === 'ok';
+        html += `
+          <path
+            d="${slot.path}"
+            fill="${isOk ? 'rgba(22, 163, 74, 0.14)' : 'rgba(220, 38, 38, 0.22)'}"
+            stroke="${isOk ? '#16a34a' : '#dc2626'}"
+            stroke-width="3.2"
+            stroke-linejoin="round"
+          />
+        `;
+      }
+
+      highlightsGroup.innerHTML = html;
+    }
+
+    function getItemThumbnailSvg(itemId, rotation, sizeClass = 'w-16 h-16') {
+      if (itemId.startsWith('decoy-')) {
+        const decoy = DECOY_DEFS.find((d) => d.id === itemId);
+        return `
+          <svg viewBox="-46 -46 92 92" class="${sizeClass} pointer-events-none overflow-visible">
+            <g transform="rotate(${rotation})">
+              ${renderDecoyArtwork(decoy.kind)}
+            </g>
+          </svg>
+        `;
+      }
+
+      const pieceIdx = PIECE_DEFS.findIndex((p) => p.id === itemId);
+      const pieceDef = PIECE_DEFS[pieceIdx];
+      return `
+        <svg viewBox="-56 -56 112 112" class="${sizeClass} pointer-events-none overflow-visible">
+          <g transform="rotate(${rotation}) translate(${-pieceDef.cx}, ${-pieceDef.cy})" filter="url(#pieceShadow)">
+            <g clip-path="url(#clip-${pieceIdx})">
+              <image
+                href="${state.crossImageUrl}"
+                x="0"
+                y="0"
+                width="500"
+                height="500"
+                preserveAspectRatio="none"
+              />
+            </g>
+            <path d="${pieceDef.path}" fill="none" stroke="#4f3008" stroke-width="1.6" stroke-linejoin="round" />
+          </g>
+        </svg>
+      `;
+    }
+
+    function renderTray() {
+      trayGrid.innerHTML = state.trayOrder
+        .map((id) => {
+          const st = state.items[id];
+          const meta = id.startsWith('decoy-')
+            ? DECOY_DEFS.find((d) => d.id === id)
+            : PIECE_DEFS.find((p) => p.id === id);
+          const isSelected = state.selectedId === id;
+          const isOnBoard = st.slotIndex !== null;
+
+          return `
+            <div
+              role="button"
+              tabindex="0"
+              data-item-id="${id}"
+              title="${meta.name}"
+              class="tray-item rounded-xl p-2 flex flex-col items-center justify-center aspect-square cursor-grab active:cursor-grabbing transition relative ${
+                isSelected
+                  ? 'bg-[#fff6de] border-2 border-[#b46d12] shadow-[0_0_12px_rgba(180,109,18,0.38)]'
+                  : isOnBoard
+                    ? 'bg-[#dcc599]/60 border border-[#9b7031]/30 opacity-60 hover:opacity-95'
+                    : 'bg-[#f4e5c6]/95 border border-[#9b7031]/45 hover:border-[#785018] hover:bg-[#faf0da]'
+              }"
+            >
+              ${getItemThumbnailSvg(id, st.rotation, 'w-14 h-14 sm:w-16 sm:h-16')}
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function updateControls() {
+      rotateBtn.disabled = !state.selectedId;
+    }
+
+    function showToast(icon, text, tone = 'neutral') {
+      if (!text) {
+        toastBox.classList.add('hidden');
+        toastBox.classList.remove('flex');
+        return;
+      }
+      toastIcon.textContent = icon;
+      toastMessage.textContent = text;
+      toastBox.classList.remove('hidden', 'border-[#9f7026]/55', 'border-emerald-700', 'border-red-700', 'border-amber-600');
+      toastBox.classList.add('flex');
+      if (tone === 'success') {
+        toastBox.classList.add('border-emerald-700');
+      } else if (tone === 'error') {
+        toastBox.classList.add('border-red-700');
+      } else if (tone === 'hint') {
+        toastBox.classList.add('border-amber-600');
+      } else {
+        toastBox.classList.add('border-[#9f7026]/55');
+      }
+    }
+
+    function hideToast() {
+      toastBox.classList.add('hidden');
+      toastBox.classList.remove('flex');
+    }
+
+    function renderAll() {
+      renderPlacedItems();
+      renderHighlights();
+      renderTray();
+      updateControls();
+    }
+
+    /**
+     * Проверяет все 12 ячеек креста.
+     */
+    function evaluateBoard() {
+      let allMatch = true;
+      let emptyCount = 0;
+      const statusMap = {};
+
+      for (let slotIndex = 0; slotIndex < PIECE_DEFS.length; slotIndex++) {
+        const entry = Object.entries(state.items).find(([, val]) => val.slotIndex === slotIndex);
+        if (!entry) {
+          allMatch = false;
+          emptyCount += 1;
+          continue;
+        }
+        const [itemId, itemState] = entry;
+        const expectedId = PIECE_DEFS[slotIndex].id;
+        const normalizedAngle = ((itemState.rotation % 360) + 360) % 360;
+        const isRightPiece = itemId === expectedId;
+        const isRightAngle = normalizedAngle === 0;
+
+        if (isRightPiece && isRightAngle) {
+          statusMap[slotIndex] = 'ok';
+        } else {
+          allMatch = false;
+          statusMap[slotIndex] = 'wrong';
+        }
+      }
+
+      return { allMatch, emptyCount, statusMap };
+    }
+
+    function triggerVictory() {
+      state.isSolved = true;
+      state.hintSlotIndex = null;
+      state.checkStatusMap = {};
+      renderAll();
+      playTone('victory');
+      showToast('👑', 'Крест Победы полностью восстановлен! Открывается историческая справка...', 'success');
+      setTimeout(() => {
+        openHistoryModal();
+      }, 650);
+    }
+
+    function handleCheckButton() {
+      state.hintSlotIndex = null;
+      const { allMatch, emptyCount, statusMap } = evaluateBoard();
+      state.checkStatusMap = statusMap;
+      renderAll();
+
+      if (allMatch) {
+        triggerVictory();
+        return;
+      }
+
+      const hasWrong = Object.values(statusMap).includes('wrong');
+      if (hasWrong) {
+        playTone('error');
+        showToast(
+          '🔎',
+          'Зелёным отмечены детали на своих местах, красным — лишние, перевёрнутые или стоящие не в своей ячейке.',
+          'error'
+        );
+      } else if (emptyCount > 0) {
+        playTone('error');
+        showToast(
+          '✦',
+          `Установленные фрагменты лежат верно! Заполни оставшиеся участки силуэта (пустых мест: ${emptyCount}) и снова нажми «Проверить».`,
+          'neutral'
+        );
+      }
+    }
+
+    /**
+     * Подсказка автоматически ставит или поворачивает одну недостающую/неверно стоящую деталь.
+     */
+    function handleHintButton() {
+      if (state.isSolved) return;
+      state.checkStatusMap = {};
+
+      for (let slotIndex = 0; slotIndex < PIECE_DEFS.length; slotIndex++) {
+        const expectedDef = PIECE_DEFS[slotIndex];
+        const expectedItem = state.items[expectedDef.id];
+        const normalizedAngle = ((expectedItem.rotation % 360) + 360) % 360;
+
+        if (expectedItem.slotIndex !== slotIndex || normalizedAngle !== 0) {
+          for (const [otherId, otherState] of Object.entries(state.items)) {
+            if (otherId !== expectedDef.id && otherState.slotIndex === slotIndex) {
+              otherState.slotIndex = null;
+            }
+          }
+
+          expectedItem.slotIndex = slotIndex;
+          expectedItem.rotation = 0;
+          state.selectedId = expectedDef.id;
+          state.hintSlotIndex = slotIndex;
+
+          playTone('snap');
+          renderAll();
+          showToast(
+            '💡',
+            `Подсказка: фрагмент «${expectedDef.name}» установлен в верном положении. Когда закончишь сборку, нажми «Проверить».`,
+            'hint'
+          );
+          return;
+        }
+      }
+
+      showToast(
+        '💡',
+        'Все 12 деталей уже на своих местах! Нажми кнопку «✦ Проверить», чтобы завершить сборку.',
+        'hint'
+      );
+    }
+
+    /**
+     * Поворот выбранной детали на 90° по часовой стрелке.
+     * Вызывается ИСКЛЮЧИТЕЛЬНО кнопкой «↻ Повернуть» (и клавишами R/Space).
+     */
+    function rotateSelected(delta = 90) {
+      if (!state.selectedId) {
+        showToast('↻', 'Сначала нажми на фрагмент в лотке или на силуэте, чтобы выбрать его.', 'neutral');
+        return;
+      }
+      const item = state.items[state.selectedId];
+      item.rotation = ((item.rotation + delta) % 360 + 360) % 360;
+      state.isSolved = false;
+      state.checkStatusMap = {};
+      playTone('rotate');
+      renderAll();
+    }
+
+    function placeItem(itemId, targetSlotIndex) {
+      const item = state.items[itemId];
+      if (!item) return;
+
+      if (targetSlotIndex !== null) {
+        for (const [otherId, otherState] of Object.entries(state.items)) {
+          if (otherId !== itemId && otherState.slotIndex === targetSlotIndex) {
+            otherState.slotIndex = null;
+          }
+        }
+      }
+
+      item.slotIndex = targetSlotIndex;
+      state.selectedId = itemId;
+      state.isSolved = false;
+      state.checkStatusMap = {};
+
+      if (state.hintSlotIndex === targetSlotIndex) {
+        state.hintSlotIndex = null;
+      }
+
+      playTone('snap');
+      renderAll();
+    }
+
+    function clientToSvg(clientX, clientY) {
+      const rect = puzzleSvg.getBoundingClientRect();
+      if (!rect.width || !rect.height) return null;
+      return {
+        x: ((clientX - rect.left) / rect.width) * 500,
+        y: ((clientY - rect.top) / rect.height) * 500
+      };
+    }
+
+    function findNearestSlotIndex(svgX, svgY) {
+      let bestIdx = null;
+      let bestDist = Infinity;
+
+      PIECE_DEFS.forEach((def, idx) => {
+        const dist = Math.hypot(svgX - def.cx, svgY - def.cy);
+        if (dist <= 48 && dist < bestDist) {
+          bestDist = dist;
+          bestIdx = idx;
+        }
+      });
+
+      return bestIdx;
+    }
+
+    /**
+     * Подготовка захвата детали:
+     * - порог 14px в лотке (защита от случайных касаний и скролла);
+     * - порог 22px на кресте (защита двойного нажатия для возврата в лоток).
+     */
+    function beginDrag(itemId, clientX, clientY, source, pointerType = 'mouse') {
+      const item = state.items[itemId];
+      if (!item) return;
+
+      // Детекция двойного нажатия по установленной на кресте детали при втором pointerdown
+      if (source === 'board') {
+        const now = Date.now();
+        const dt = now - state.lastBoardTap.time;
+        const tapDist = Math.hypot(clientX - state.lastBoardTap.x, clientY - state.lastBoardTap.y);
+
+        if (state.lastBoardTap.itemId === itemId && dt > 0 && dt <= 480 && tapDist <= 28) {
+          state.lastBoardTap = { itemId: null, time: 0, x: 0, y: 0 };
+          state.lastReturnedAt = now;
+          state.drag = null;
+          dragPreview.classList.add('hidden');
+          placeItem(itemId, null);
+          return;
+        }
+
+        state.lastBoardTap = { itemId, time: now, x: clientX, y: clientY };
+      }
+
+      state.drag = {
+        itemId,
+        source, // 'tray' | 'board'
+        pointerType,
+        originSlotIndex: item.slotIndex,
+        startX: clientX,
+        startY: clientY,
+        lastX: clientX,
+        lastY: clientY,
+        active: false,
+        abortedForScroll: false
+      };
+    }
+
+    function updateDrag(clientX, clientY) {
+      if (!state.drag || state.drag.abortedForScroll) return;
+
+      const dx = clientX - state.drag.startX;
+      const dy = clientY - state.drag.startY;
+      const dist = Math.hypot(dx, dy);
+
+      state.drag.lastX = clientX;
+      state.drag.lastY = clientY;
+
+      if (!state.drag.active) {
+        const startThreshold = state.drag.source === 'board' ? 22 : 14;
+        if (dist < startThreshold) return;
+
+        if (state.drag.source === 'board') {
+          state.lastBoardTap = { itemId: null, time: 0, x: 0, y: 0 };
+        }
+
+        // На сенсорных экранах внутри лотка при вертикальном скролле отдаём приоритет прокрутке
+        if (state.drag.source === 'tray' && state.drag.pointerType === 'touch') {
+          const isMobileLayout = window.innerWidth < 1024;
+          const trayCanScroll = trayGrid.scrollHeight > trayGrid.clientHeight + 4;
+          if (isMobileLayout && trayCanScroll && Math.abs(dy) > Math.abs(dx) && dy > 0) {
+            state.drag.abortedForScroll = true;
+            return;
+          }
+        }
+
+        state.drag.active = true;
+        state.selectedId = state.drag.itemId;
+        state.checkStatusMap = {};
+
+        const item = state.items[state.drag.itemId];
+        dragPreview.innerHTML = getItemThumbnailSvg(state.drag.itemId, item.rotation, 'w-full h-full');
+        dragPreview.classList.remove('hidden');
+        updateControls();
+      }
+
+      dragPreview.style.left = `${clientX}px`;
+      dragPreview.style.top = `${clientY}px`;
+    }
+
+    function finishDrag(clientX, clientY) {
+      if (!state.drag) return;
+      const { itemId, source, active, abortedForScroll } = state.drag;
+      dragPreview.classList.add('hidden');
+      state.drag = null;
+
+      if (abortedForScroll) return;
+
+      // Одиночное нажатие без перетаскивания: ТОЛЬКО выделяет деталь, НИКОГДА не поворачивает её
+      if (!active) {
+        const item = state.items[itemId];
+        if (!item) return;
+
+        state.selectedId = itemId;
+        state.checkStatusMap = {};
+        renderAll();
+        return;
+      }
+
+      // Завершение реального перетаскивания
+      const svgPt = clientToSvg(clientX, clientY);
+      if (svgPt) {
+        const nearestSlot = findNearestSlotIndex(svgPt.x, svgPt.y);
+        if (nearestSlot !== null) {
+          placeItem(itemId, nearestSlot);
+          return;
+        }
+      }
+
+      // Если отпустили мимо силуэта — просто оставляем выделенным без сброса
+      state.selectedId = itemId;
+      renderAll();
+    }
+
+    function resetGame() {
+      const allIds = [...PIECE_DEFS.map((p) => p.id), ...DECOY_DEFS.map((d) => d.id)];
+      for (let i = allIds.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [allIds[i], allIds[j]] = [allIds[j], allIds[i]];
+      }
+
+      state.trayOrder = allIds;
+      state.items = {};
+      const angles = [0, 90, 180, 270];
+
+      allIds.forEach((id) => {
+        state.items[id] = {
+          rotation: angles[Math.floor(Math.random() * angles.length)],
+          slotIndex: null
+        };
+      });
+
+      state.selectedId = null;
+      state.hintSlotIndex = null;
+      state.checkStatusMap = {};
+      state.isSolved = false;
+      state.drag = null;
+      state.lastBoardTap = { itemId: null, time: 0, x: 0, y: 0 };
+      state.lastReturnedAt = 0;
+      dragPreview.classList.add('hidden');
+
+      renderAll();
+      hideToast();
+    }
+
+    function openHistoryModal() {
+      historyModal.classList.remove('hidden');
+      historyModal.classList.add('flex');
+    }
+
+    function closeHistoryModal() {
+      historyModal.classList.add('hidden');
+      historyModal.classList.remove('flex');
+    }
+
+    // События взаимодействия
+    trayGrid.addEventListener('pointerdown', (e) => {
+      const card = e.target.closest('.tray-item');
+      if (!card) return;
+      if (e.pointerType === 'mouse') e.preventDefault();
+      beginDrag(card.dataset.itemId, e.clientX, e.clientY, 'tray', e.pointerType);
+    });
+
+    placedGroup.addEventListener('pointerdown', (e) => {
+      const itemEl = e.target.closest('.board-item');
+      if (!itemEl) return;
+      e.preventDefault();
+      beginDrag(itemEl.dataset.itemId, e.clientX, e.clientY, 'board', e.pointerType);
+    });
+
+    // Двойной клик мышью по детали на кресте — возврат обратно в лоток
+    placedGroup.addEventListener('dblclick', (e) => {
+      const itemEl = e.target.closest('.board-item');
+      if (!itemEl) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (Date.now() - state.lastReturnedAt < 300) return;
+      state.drag = null;
+      dragPreview.classList.add('hidden');
+      state.lastBoardTap = { itemId: null, time: 0, x: 0, y: 0 };
+      state.lastReturnedAt = Date.now();
+      placeItem(itemEl.dataset.itemId, null);
+    });
+
+    slotsGroup.addEventListener('click', (e) => {
+      const slotEl = e.target.closest('.puzzle-slot');
+      if (!slotEl) return;
+      if (Date.now() - state.lastReturnedAt < 350) return;
+      const slotIndex = Number(slotEl.dataset.slotIndex);
+      if (state.selectedId && state.items[state.selectedId]?.slotIndex === null) {
+        placeItem(state.selectedId, slotIndex);
+      }
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!state.drag) return;
+      updateDrag(e.clientX, e.clientY);
+    });
+
+    window.addEventListener('pointerup', (e) => {
+      if (!state.drag) return;
+      finishDrag(e.clientX, e.clientY);
+    });
+
+    window.addEventListener('pointercancel', (e) => {
+      if (!state.drag) return;
+      finishDrag(e.clientX || state.drag.lastX, e.clientY || state.drag.lastY);
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (!historyModal.classList.contains('hidden')) return;
+      if (e.key === 'r' || e.key === 'R' || e.key === 'к' || e.key === 'К' || e.code === 'Space') {
+        if (e.code === 'Space' && document.activeElement && document.activeElement.tagName === 'BUTTON') {
+          return;
+        }
+        e.preventDefault();
+        rotateSelected(90);
+      }
+    });
+
+    rotateBtn.addEventListener('click', () => rotateSelected(90));
+    checkBtn.addEventListener('click', handleCheckButton);
+    hintBtn.addEventListener('click', handleHintButton);
+    resetBtn.addEventListener('click', resetGame);
+
+    playAgainModalBtn.addEventListener('click', () => {
+      closeHistoryModal();
+      resetGame();
+    });
+
+    // Запуск
+    (function bootstrap() {
+      initClipPaths();
+      renderSlots();
+      state.crossImageUrl = buildAuthenticVictoryCrossImage();
+      resetGame();
+    })();
+  </script>
+</body>
+</html>
